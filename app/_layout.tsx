@@ -5,11 +5,19 @@ import React, { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider } from "../contexts/AuthContext";
 import { CartProvider } from "../contexts/CartContext";
-import { trpc, trpcClient } from "../lib/trpc";
+import { StyleSheet } from "react-native";
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
 
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});
 
 function RootLayoutNav() {
   return (
@@ -28,16 +36,16 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+    <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <CartProvider>
-            <GestureHandlerRootView style={{ flex: 1 }}>
+            <GestureHandlerRootView style={styles.container}>
               <RootLayoutNav />
             </GestureHandlerRootView>
           </CartProvider>
         </AuthProvider>
       </QueryClientProvider>
-    </trpc.Provider>
+    </SafeAreaProvider>
   );
 }

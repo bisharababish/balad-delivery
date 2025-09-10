@@ -7,12 +7,12 @@ import {
   Alert,
 } from 'react-native';
 import { router } from 'expo-router';
-import { User, Mail, Phone, CreditCard, MapPin, LogOut, ChevronRight } from 'lucide-react-native';
+import { User, Mail, Phone, CreditCard, MapPin, LogOut, ChevronRight, Shield, Store, Receipt } from 'lucide-react-native';
 import { theme } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function ProfileScreen() {
-  const { user, logout } = useAuth();
+  const { user, logout, isGuest, isAuthenticated } = useAuth();
 
   const handleLogout = () => {
     Alert.alert(
@@ -49,6 +49,35 @@ export default function ProfileScreen() {
     </TouchableOpacity>
   );
 
+  // Guest mode view - only show if explicitly in guest mode or not authenticated
+  if (isGuest || (!isAuthenticated && !user)) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.guestContainer}>
+          <View style={styles.guestAvatar}>
+            <User size={48} color={theme.colors.textSecondary} />
+          </View>
+          <Text style={styles.guestTitle}>Guest Mode</Text>
+          <Text style={styles.guestSubtitle}>
+            Sign in to access your profile, save orders, and enjoy all features
+          </Text>
+          <TouchableOpacity
+            style={styles.signInButton}
+            onPress={() => router.push('/(auth)/login')}
+          >
+            <Text style={styles.signInButtonText}>Sign In</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.registerButton}
+            onPress={() => router.push('/(auth)/register')}
+          >
+            <Text style={styles.registerButtonText}>Create Account</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
@@ -57,7 +86,9 @@ export default function ProfileScreen() {
         </View>
         <Text style={styles.name}>{user?.name}</Text>
         <Text style={styles.role}>
-          {user?.role === 'user' ? 'Customer' : user?.role}
+          {user?.role === 'customer' || user?.role === 'user' ? 'Customer' :
+            user?.role === 'manager' ? 'Manager' :
+              user?.role === 'admin' ? 'Admin' : 'Customer'}
         </Text>
       </View>
 
@@ -85,6 +116,59 @@ export default function ProfileScreen() {
           onPress={() => Alert.alert('Edit Address', 'Address editing coming soon')}
         />
       </View>
+
+      {/* Role-specific navigation */}
+      {user?.role === 'manager' && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Manager Tools</Text>
+          <TouchableOpacity
+            style={styles.roleButton}
+            onPress={() => router.push('/(manager)/products')}
+          >
+            <Store size={20} color={theme.colors.primary} />
+            <Text style={styles.roleButtonText}>Manage Products</Text>
+            <ChevronRight size={20} color={theme.colors.textSecondary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.roleButton}
+            onPress={() => router.push('/(manager)/orders')}
+          >
+            <Receipt size={20} color={theme.colors.primary} />
+            <Text style={styles.roleButtonText}>Manage Orders</Text>
+            <ChevronRight size={20} color={theme.colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {user?.role === 'admin' && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Admin Tools</Text>
+          <TouchableOpacity
+            style={styles.roleButton}
+            onPress={() => router.push('/(admin)/dashboard')}
+          >
+            <Shield size={20} color={theme.colors.primary} />
+            <Text style={styles.roleButtonText}>Admin Dashboard</Text>
+            <ChevronRight size={20} color={theme.colors.textSecondary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.roleButton}
+            onPress={() => router.push('/(admin)/restaurants')}
+          >
+            <Store size={20} color={theme.colors.primary} />
+            <Text style={styles.roleButtonText}>Manage Restaurants</Text>
+            <ChevronRight size={20} color={theme.colors.textSecondary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.roleButton}
+            onPress={() => router.push('/(admin)/users')}
+          >
+            <User size={20} color={theme.colors.primary} />
+            <Text style={styles.roleButtonText}>Manage Users</Text>
+            <ChevronRight size={20} color={theme.colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Account</Text>
@@ -179,5 +263,69 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: theme.colors.error,
     fontWeight: '600',
+  },
+  guestContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: theme.spacing.xl,
+  },
+  guestAvatar: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: theme.colors.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: theme.spacing.lg,
+  },
+  guestTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
+  },
+  guestSubtitle: {
+    fontSize: 16,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: theme.spacing.xl,
+    paddingHorizontal: theme.spacing.lg,
+  },
+  signInButton: {
+    backgroundColor: theme.colors.primary,
+    paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.spacing.xl * 2,
+    borderRadius: theme.borderRadius.lg,
+    marginBottom: theme.spacing.md,
+  },
+  signInButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  registerButton: {
+    paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.spacing.xl,
+  },
+  registerButtonText: {
+    color: theme.colors.primary,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  roleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+  },
+  roleButtonText: {
+    flex: 1,
+    fontSize: 16,
+    color: theme.colors.text,
+    marginLeft: theme.spacing.md,
   },
 });

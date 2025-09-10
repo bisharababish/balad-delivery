@@ -8,14 +8,15 @@ import { useAuth } from '../../contexts/AuthContext';
 
 export default function TabLayout() {
   const { getItemCount } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isGuest } = useAuth();
   const itemCount = getItemCount();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    // Allow access if authenticated OR in guest mode
+    if (!isAuthenticated && !isGuest) {
       router.replace('/(auth)/login');
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, isGuest]);
 
   return (
     <Tabs

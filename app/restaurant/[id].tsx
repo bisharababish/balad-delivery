@@ -13,19 +13,113 @@ import { useLocalSearchParams, Stack } from 'expo-router';
 import { Star, Clock, MapPin, Phone, Plus } from 'lucide-react-native';
 import { theme } from '../../constants/theme';
 
-import { Product } from '../../types';
+import { Product, Restaurant } from '../../types';
 import { useCart } from '../../contexts/CartContext';
+
+// Sample restaurants for demo
+const sampleRestaurants: Restaurant[] = [
+  {
+    id: '1',
+    name: 'Falafel House',
+    description: 'Authentic Palestinian falafel and hummus',
+    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400',
+    managerId: 'manager1',
+    category: 'Palestinian',
+    rating: 4.5,
+    deliveryTime: '25-35 min',
+    deliveryFee: 15,
+    minOrder: 50,
+    isOpen: true,
+    address: 'Bethlehem Old City',
+    phone: '+970-2-274-1234'
+  },
+  {
+    id: '2',
+    name: 'Mama Rosa',
+    description: 'Traditional Italian pizza and pasta',
+    image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400',
+    managerId: 'manager2',
+    category: 'Italian',
+    rating: 4.2,
+    deliveryTime: '30-40 min',
+    deliveryFee: 20,
+    minOrder: 80,
+    isOpen: true,
+    address: 'Beit Jala Center',
+    phone: '+970-2-274-5678'
+  },
+  {
+    id: '3',
+    name: 'Sweet Dreams',
+    description: 'Delicious desserts and pastries',
+    image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400',
+    managerId: 'manager3',
+    category: 'Desserts',
+    rating: 4.8,
+    deliveryTime: '15-25 min',
+    deliveryFee: 10,
+    minOrder: 30,
+    isOpen: false,
+    address: 'Bethlehem Center',
+    phone: '+970-2-274-9999'
+  }
+];
+
+// Sample products for demo
+const sampleProducts: Product[] = [
+  {
+    id: '1',
+    restaurantId: '1',
+    name: 'Falafel Plate',
+    description: 'Fresh falafel with hummus, tahini, and pita bread',
+    price: 25,
+    image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=300',
+    category: 'Main Dishes',
+    isAvailable: true
+  },
+  {
+    id: '2',
+    restaurantId: '1',
+    name: 'Hummus Bowl',
+    description: 'Creamy hummus with olive oil and warm pita',
+    price: 18,
+    image: 'https://images.unsplash.com/photo-1571197119282-7c4e2b2d3a6d?w=300',
+    category: 'Appetizers',
+    isAvailable: true
+  },
+  {
+    id: '3',
+    restaurantId: '2',
+    name: 'Margherita Pizza',
+    description: 'Classic pizza with tomato, mozzarella, and basil',
+    price: 45,
+    discountPrice: 35,
+    image: 'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=300',
+    category: 'Pizza',
+    isAvailable: true
+  },
+  {
+    id: '4',
+    restaurantId: '3',
+    name: 'Chocolate Cake',
+    description: 'Rich chocolate cake with cream frosting',
+    price: 22,
+    image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300',
+    category: 'Desserts',
+    isAvailable: true
+  }
+];
 
 export default function RestaurantScreen() {
   const { id } = useLocalSearchParams();
   const { addToCart } = useCart();
-  const restaurant = null; // No restaurants available
-  const products: Product[] = []; // No products available
+  const restaurant = sampleRestaurants.find(r => r.id === id);
+  const products: Product[] = sampleProducts.filter(p => p.restaurantId === id);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const categories = ['All', ...new Set(products.map(p => p.category))];
-  const filteredProducts = selectedCategory === 'All' 
-    ? products 
+  const filteredProducts = selectedCategory === 'All'
+    ? products
     : products.filter(p => p.category === selectedCategory);
 
   if (!restaurant) {
@@ -38,8 +132,10 @@ export default function RestaurantScreen() {
   }
 
   const handleAddToCart = (product: Product) => {
-    addToCart(product, restaurant.name, restaurant.id);
-    Alert.alert('Added to Cart', `${product.name} has been added to your cart`);
+    if (restaurant) {
+      addToCart(product, restaurant.name, restaurant.id);
+      Alert.alert('Added to Cart', `${product.name} has been added to your cart`);
+    }
   };
 
   const renderProduct = ({ item }: { item: Product }) => (
@@ -75,11 +171,11 @@ export default function RestaurantScreen() {
       <Stack.Screen options={{ title: restaurant.name }} />
       <ScrollView style={styles.container}>
         <Image source={{ uri: restaurant.image }} style={styles.headerImage} />
-        
+
         <View style={styles.restaurantInfo}>
           <Text style={styles.restaurantName}>{restaurant.name}</Text>
           <Text style={styles.restaurantDescription}>{restaurant.description}</Text>
-          
+
           <View style={styles.metaContainer}>
             <View style={styles.metaItem}>
               <Star size={16} color={theme.colors.warning} fill={theme.colors.warning} />

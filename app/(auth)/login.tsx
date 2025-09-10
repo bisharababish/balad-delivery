@@ -20,7 +20,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, enterGuestMode } = useAuth();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -30,19 +30,34 @@ export default function LoginScreen() {
 
     setIsLoading(true);
     try {
+      console.log('Attempting login with email:', email);
       const result = await login(email, password);
-      
+
       if (result.error) {
+        console.error('Login error:', result.error);
         Alert.alert('Error', result.error);
       } else {
-        // Navigate to root - let index.tsx handle routing
-        router.replace('/');
+        console.log('Login successful, navigating to root');
+        // Small delay to ensure auth state is updated
+        setTimeout(() => {
+          router.replace('/');
+        }, 100);
       }
     } catch (error) {
+      console.error('Login exception:', error);
       Alert.alert('Error', 'Login failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleDemoMode = () => {
+    console.log('Demo mode - entering guest mode');
+    enterGuestMode();
+    // Small delay to ensure guest state is updated
+    setTimeout(() => {
+      router.replace('/');
+    }, 100);
   };
 
   return (
@@ -112,7 +127,19 @@ export default function LoginScreen() {
             </Text>
           </TouchableOpacity>
 
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>OR</Text>
+            <View style={styles.dividerLine} />
+          </View>
 
+          <TouchableOpacity
+            style={[styles.button, styles.demoButton]}
+            onPress={handleDemoMode}
+            disabled={isLoading}
+          >
+            <Text style={styles.buttonText}>Continue as Guest (Demo)</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -213,5 +240,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: theme.colors.textSecondary,
     marginTop: 2,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: theme.spacing.md,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: theme.colors.border,
+  },
+  dividerText: {
+    marginHorizontal: theme.spacing.sm,
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+  },
+  demoButton: {
+    backgroundColor: theme.colors.secondary,
   },
 });

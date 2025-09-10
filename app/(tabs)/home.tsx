@@ -10,17 +10,68 @@ import {
   ScrollView,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Search, MapPin, Star, Clock } from 'lucide-react-native';
+import { Search, MapPin, Star, Clock, Shield, Store } from 'lucide-react-native';
 import { theme } from '../../constants/theme';
 import { Restaurant } from '../../types';
+import { useAuth } from '../../contexts/AuthContext';
 
 const categories = ['All', 'Palestinian', 'Italian', 'Desserts', 'Fast Food'];
+
+// Sample restaurants for demo
+const sampleRestaurants: Restaurant[] = [
+  {
+    id: '1',
+    name: 'Falafel House',
+    description: 'Authentic Palestinian falafel and hummus',
+    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400',
+    managerId: 'manager1',
+    category: 'Palestinian',
+    rating: 4.5,
+    deliveryTime: '25-35 min',
+    deliveryFee: 15,
+    minOrder: 50,
+    isOpen: true,
+    address: 'Bethlehem Old City',
+    phone: '+970-2-274-1234'
+  },
+  {
+    id: '2',
+    name: 'Mama Rosa',
+    description: 'Traditional Italian pizza and pasta',
+    image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400',
+    managerId: 'manager2',
+    category: 'Italian',
+    rating: 4.2,
+    deliveryTime: '30-40 min',
+    deliveryFee: 20,
+    minOrder: 80,
+    isOpen: true,
+    address: 'Beit Jala Center',
+    phone: '+970-2-274-5678'
+  },
+  {
+    id: '3',
+    name: 'Sweet Dreams',
+    description: 'Delicious desserts and pastries',
+    image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400',
+    managerId: 'manager3',
+    category: 'Desserts',
+    rating: 4.8,
+    deliveryTime: '15-25 min',
+    deliveryFee: 10,
+    minOrder: 30,
+    isOpen: false,
+    address: 'Bethlehem Center',
+    phone: '+970-2-274-9999'
+  }
+];
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const { user, isGuest } = useAuth();
 
-  const restaurants: Restaurant[] = [];
+  const restaurants: Restaurant[] = sampleRestaurants;
   const filteredRestaurants = restaurants.filter(restaurant => {
     const matchesSearch = restaurant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          restaurant.description.toLowerCase().includes(searchQuery.toLowerCase());
@@ -65,6 +116,35 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
+        {/* Welcome message with role indicator */}
+        {user && (
+          <View style={styles.welcomeContainer}>
+            <Text style={styles.welcomeText}>
+              Welcome back, {user.name}!
+            </Text>
+            {user.role !== 'customer' && (
+              <View style={styles.roleBadge}>
+                {user.role === 'admin' ? (
+                  <Shield size={14} color="#fff" />
+                ) : (
+                  <Store size={14} color="#fff" />
+                )}
+                <Text style={styles.roleBadgeText}>
+                  {user.role === 'admin' ? 'Admin' : 'Manager'}
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
+        {isGuest && (
+          <View style={styles.welcomeContainer}>
+            <Text style={styles.welcomeText}>Welcome, Guest!</Text>
+            <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
+              <Text style={styles.signInLink}>Sign in for full access</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        
         <View style={styles.locationContainer}>
           <MapPin size={20} color={theme.colors.primary} />
           <Text style={styles.locationText}>Bethlehem Area</Text>
@@ -110,7 +190,7 @@ export default function HomeScreen() {
       {filteredRestaurants.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyTitle}>No restaurants available</Text>
-          <Text style={styles.emptyText}>Restaurants will appear here once they're added to the system</Text>
+          <Text style={styles.emptyText}>Restaurants will appear here once they&apos;re added to the system</Text>
         </View>
       ) : (
         <FlatList
@@ -261,5 +341,34 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: theme.colors.textSecondary,
     textAlign: 'center',
+  },
+  welcomeContainer: {
+    marginBottom: theme.spacing.md,
+  },
+  welcomeText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
+  },
+  signInLink: {
+    fontSize: 14,
+    color: theme.colors.primary,
+    textDecorationLine: 'underline',
+  },
+  roleBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 4,
+    borderRadius: theme.borderRadius.sm,
+    alignSelf: 'flex-start',
+    gap: 4,
+  },
+  roleBadgeText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
   },
 });
